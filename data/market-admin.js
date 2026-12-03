@@ -190,6 +190,7 @@ function marketAdminDemo(snapshot){
   modal(head('🧪 منيو تجريبي')+'<div dir="rtl"><p>بيضيف 5 محلات تجريبية (خضرجي، مخبز، مطعم، ملحمة، دواجن) و53 صنف: خضار وفواكه وورقيات وخبز ومعجنات وشاورما وحمص ولحمة ودجاج، بأسعار شرا تقريبية.</p>'+
     '<p class="fine">الأسعار بتعدّلها من «أسعار اليوم»، والأسماء والصور من «الأصناف والمنيو». الخدمة بتضل مطفية لحد ما تشغّلها من «تشغيل الخدمات».</p>'+
     '<button class="btn" id="md-add">🧪 ضيف المنيو التجريبي</button><button class="btn ghost" id="md-del">🗑 شيل التجريبي (بيوقّف محلاته)</button>'+
+    '<p class="fine">📚 أو المنيوهات الجاهزة (من مرجع محلات المنطقة، بأسماءنا وبأسعارهم وصورهم): خضار وفواكه، مخبوزات، مطعم شاورما وسناك، مشاوي، لحوم، دواجن. بتوقّف التجريبي، واللي ضفته قبل ما بينلمس.</p><button class="btn" id="md-ref">📚 ضيف المنيوهات الجاهزة</button>'+
     '<p role="status" id="md-result"></p><button class="btn ghost" id="md-back">رجوع</button></div>');
   document.getElementById('md-back').onclick=()=>marketAdminOpen(snapshot);
   const go=async(v,btn)=>{if(!await admOk(ADM)){ADM='';store.set('jb-adm','');admin();return;}
@@ -199,6 +200,10 @@ function marketAdminDemo(snapshot){
     catch(e){marketAdminError(e);r.textContent='تعذر الإرسال';btn.disabled=false;}};
   document.getElementById('md-add').onclick=e=>go('1',e.currentTarget);
   document.getElementById('md-del').onclick=e=>go('0',e.currentTarget);
+  document.getElementById('md-ref').onclick=async e=>{const btn=e.currentTarget;if(!await admOk(ADM)){ADM='';store.set('jb-adm','');admin();return;}
+    if(!confirm('تضيف المنيوهات الجاهزة؟ المنيو التجريبي بيتوقّف.'))return;btn.disabled=true;const r=document.getElementById('md-result');
+    try{const sent=await admSend([{a:'market-ref',c:'',v:'1',n:'منيوهات جاهزة'}]);r.textContent=sent?'انبعت للمحل. الأصناف بتظهر خلال دقيقتين، والصور بتنزل بعدها بالخلفية.':'تعذر الإرسال';if(!sent)btn.disabled=false;}
+    catch(err){marketAdminError(err);r.textContent='تعذر الإرسال';btn.disabled=false;}};
 }
 function marketAdminControlEdit(snapshot,c,label){
   if(marketPendingControls.has(String(c.Service)))return;
